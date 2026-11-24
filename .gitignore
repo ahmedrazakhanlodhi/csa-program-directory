@@ -1,4 +1,6 @@
 __pycache__/
 *.pyc
 .DS_Store
-.streamlit/
+# Keep local secrets out of git, but ship the theme config.
+.streamlit/*
+!.streamlit/config.toml

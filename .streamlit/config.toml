@@ -1,0 +1,20 @@
+# Theme for the CSA Program Directory (The 529 Network palette).
+# Colors mirror utils/theme.py; keep the two in sync.
+
+[theme]
+base = "light"
+primaryColor = "#3A8916"
+backgroundColor = "#FBFAF6"
+secondaryBackgroundColor = "#F1F3EC"
+textColor = "#22311a"
+borderColor = "#E4E7DF"
+linkColor = "#2B650B"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap, sans-serif"
+headingFont = "Newsreader:https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap, Georgia, serif"
+
+[theme.sidebar]
+backgroundColor = "#FFFFFF"
+
+[client]
+# Hide the developer toolbar (Deploy, Rerun, Clear cache) from readers.
+toolbarMode = "viewer"

@@ -291,6 +291,8 @@ def program_chips(p) -> str:
         chips.append(f'<span class="chip">{esc(elig)}</span>')
     chips.append(f'<span class="chip"><span class="k">Seed</span> {esc(seed_value(p))}</span>')
     fs = _fund_short(p)
+    if fs == "Other":
+        fs = "Varies"  # e.g. CalKIDS students, seeded by school cohort
     if fs:
         chips.append(f'<span class="chip"><span class="k">Funded at</span> {esc(fs)}</span>')
     ly = launch_display(p)
@@ -333,7 +335,14 @@ def program_links(p) -> str:
     return '<div class="linkrow">' + "".join(chips) + "</div>"
 
 
-def render_card(p):
+def render_card(p, key: str):
+    # The bordered container holds the card and its profile expander so they
+    # render as one unit (styled via the st-key-prog-* class in theme.py).
+    with st.container(border=True, key=key):
+        _render_card_body(p)
+
+
+def _render_card_body(p):
     st.markdown(
         H(f"""
         <div class="card">
@@ -427,8 +436,8 @@ def view_browse():
         )
         return
 
-    for p in results:
-        render_card(p)
+    for i, p in enumerate(results):
+        render_card(p, key=f"prog-{i}")
 
 
 def view_compare():

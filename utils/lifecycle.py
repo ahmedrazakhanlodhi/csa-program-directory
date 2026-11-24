@@ -19,6 +19,7 @@ import re
 from .theme import ACCENT, GRAY, GREEN, GREEN_DARK, INK
 
 RIBBON_MAX_AGE = 30
+SCALE_AGES = (0, 5, 10, 15, 20, 25, 30)  # faint age scale under the track
 
 
 HS_GRAD_AGE = 18  # standard age at high school graduation, used for relative phrasing
@@ -157,7 +158,7 @@ def _pct(age: int) -> float:
 def ribbon_html(program: dict) -> str:
     """Render the lifecycle ribbon as a self-contained HTML block."""
     lc = extract_lifecycle(program)
-    height = 92
+    height = 104
     track_y = 40
 
     markers = []
@@ -216,12 +217,18 @@ def ribbon_html(program: dict) -> str:
         notes.append("Funds remain available with no forfeiture age")
     note_html = f'<div class="lc-never">{" · ".join(notes)}</div>' if notes else ""
 
+    scale = "".join(
+        f'<div class="lc-tick" style="left:{_pct(a):.2f}%;"><span>{a}</span></div>'
+        for a in SCALE_AGES
+    )
+
     html_out = f"""
     <div class="lc-wrap" style="height:{height}px;">
       <div class="lc-track" style="top:{track_y}px;">
         <div class="{fill_cls}" style="left:{fill_start:.2f}%;width:{fill_w:.2f}%;"></div>
         {tail}
       </div>
+      <div class="lc-scale" style="top:{track_y}px;">{scale}</div>
       {''.join(markers)}
       {note_html}
     </div>
@@ -246,14 +253,25 @@ RIBBON_CSS = f"""
   position: absolute; top: -8px; color: {GREEN}; font-weight: 700; font-size: 16px;
   transform: translateX(2px);
 }}
-.lc-marker {{ position: absolute; top: 0; }}
+.lc-marker {{ position: absolute; top: 0; z-index: 2; }}
+/* Dot is centered on the track: track top 40px + half its 6px height. */
 .lc-dot {{
-  position: absolute; top: 22px; width: 14px; height: 14px; border-radius: 50%;
-  transform: translate(-50%, 0); border: 2px solid #fff;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.18);
+  position: absolute; top: 43px; width: 16px; height: 16px; border-radius: 50%;
+  box-sizing: border-box; transform: translate(-50%, -50%); border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.22);
 }}
 .lc-label {{
-  position: absolute; top: 44px; left: 0; width: 150px; line-height: 1.15;
+  position: absolute; top: 66px; left: 0; width: 150px; line-height: 1.15;
+}}
+/* Age scale: hairline ticks through the track with small numbers below. */
+.lc-scale {{ position: absolute; left: 0; right: 0; height: 0; }}
+.lc-tick {{
+  position: absolute; top: -2px; width: 1px; height: 10px;
+  background: rgba(112,134,134,0.35); transform: translateX(-50%);
+}}
+.lc-tick span {{
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  font-size: 9.5px; color: #9aa8a0; font-variant-numeric: tabular-nums;
 }}
 .lc-age {{ display:block; font-weight: 700; font-size: 11px; color: {INK}; }}
 .lc-cap {{ display:block; font-size: 10.5px; color: {GRAY}; }}
