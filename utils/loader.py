@@ -6,33 +6,22 @@ clean structure the app can render. The workbook is the single source of truth.
 To update the directory, replace the file in data/ and reboot. No code changes
 are needed as long as the column structure holds.
 
-The loader auto-detects the data sheet and its header row (the row containing
-both "State" and "Program Name") and the category band above it, so small
-layout shifts in future deliveries will not break it.
-
-Numbers are formatted the way the workbook formats them: a cell shown as a
-percentage in Excel ("0.0%") becomes "35.2%", a currency cell becomes "$1,234",
-and a thousands-separated count becomes "1,234". New numeric fields therefore
-display correctly with no code change.
+The loader auto-detects the header row (the row containing both "State" and
+"Program Name") and the category band directly above it, so small layout shifts
+in future deliveries will not break it.
 """
 
 from __future__ import annotations
 
 import datetime
-import re
 from pathlib import Path
 
 import openpyxl
 
 DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "CSA_Database.xlsx"
 
-# Preferred data sheet name. If no sheet has this name, the loader uses the
-# first sheet whose header row holds "State" and "Program Name" (the 2026 file
-# names its sheet "2026 Database (CLEAN)").
+# The data sheet inside the workbook. The firm's file names it "Data".
 DATA_SHEET = "Data"
-
-# Invisible characters that sometimes ride along in pasted cell values.
-_INVISIBLE = dict.fromkeys(map(ord, "​‌‍﻿"))
 
 # Identity fields that are never grouped under a thematic category.
 IDENTITY_FIELDS = {"State", "Program Name"}
@@ -48,67 +37,21 @@ CATEGORY_DISPLAY = {
 }
 
 
-def _decimals(number_format: str) -> int:
-    """Count the decimal places an Excel number format asks for ("0.00%" -> 2)."""
-    m = re.search(r"\.(0+)", number_format)
-    return len(m.group(1)) if m else 0
-
-
-def _format_number(value, number_format: str):
-    """
-    Render a number the way its Excel number format displays it.
-
-    Returns a string for percent, currency, and thousands-separated formats.
-    Plain "General" numbers stay numeric (years, for example, must not gain
-    a thousands separator).
-    """
-    fmt = (number_format or "General").split(";")[0]  # positive-number section
-    if "%" in fmt:
-        return f"{value * 100:.{_decimals(fmt)}f}%"
-    if "$" in fmt:
-        d = _decimals(fmt)
-        sign = "-" if value < 0 else ""
-        return f"{sign}${abs(value):,.{d}f}"
-    if "#,##0" in fmt:
-        return f"{value:,.{_decimals(fmt)}f}"
-    if isinstance(value, float) and value.is_integer():
-        return int(value)
-    return value
-
-
-def _clean(value, number_format: str = "General"):
+def _clean(value):
     """Normalize a single cell value for display."""
     if value is None:
         return None
-    if isinstance(value, bool):
-        return "Yes" if value else "No"
-    if isinstance(value, (datetime.datetime, datetime.date)):
-        return f"{value:%B} {value.day}, {value.year}"
-    if isinstance(value, (int, float)):
-        return _format_number(value, number_format)
+    if isinstance(value, datetime.datetime):
+        return value.strftime("%B %d, %Y")
+    if isinstance(value, float):
+        # Keep whole numbers clean (Launch Year, counts) but preserve cents.
+        if value.is_integer():
+            return int(value)
+        return value
     if isinstance(value, str):
-        text = value.translate(_INVISIBLE).strip()
+        text = value.strip()
         return text if text else None
     return value
-
-
-def _find_data_sheet(wb):
-    """
-    Pick the sheet that holds the program table: the sheet named DATA_SHEET if
-    present, else the first sheet with a recognizable header row. This keeps a
-    cover or notes tab placed first in the workbook from being read as data.
-    """
-    if DATA_SHEET in wb.sheetnames:
-        return wb[DATA_SHEET]
-    for ws in wb.worksheets:
-        try:
-            _find_header_row(ws)
-            return ws
-        except ValueError:
-            continue
-    raise ValueError(
-        "No sheet in the workbook has a header row with 'State' and 'Program Name'."
-    )
 
 
 def _find_header_row(ws, max_scan: int = 30):
@@ -161,7 +104,7 @@ def load_programs(path: Path | None = None) -> dict:
     """
     path = Path(path) if path else DATA_FILE
     wb = openpyxl.load_workbook(path, data_only=True)
-    ws = _find_data_sheet(wb)
+    ws = wb[DATA_SHEET] if DATA_SHEET in wb.sheetnames else wb.worksheets[0]
 
     header_row = _find_header_row(ws)
     category_for = _build_category_map(ws, header_row)
@@ -198,8 +141,7 @@ def load_programs(path: Path | None = None) -> dict:
             continue
         record = {}
         for f in fields:
-            cell = ws.cell(row=r, column=col_for_field[f["field"]])
-            record[f["field"]] = _clean(cell.value, cell.number_format)
+            record[f["field"]] = _clean(ws.cell(row=r, column=col_for_field[f["field"]]).value)
         programs.append(record)
         r += 1
 
@@ -213,12 +155,9 @@ def load_programs(path: Path | None = None) -> dict:
     for rr in range(1, header_row):
         for cc in range(1, 4):
             v = ws.cell(row=rr, column=cc).value
-            m = re.search(r"\bas of\b(.+)", v, flags=re.IGNORECASE) if isinstance(v, str) else None
-            if m:
-                source_date = m.group(1).strip().rstrip(".")
+            if isinstance(v, str) and "as of" in v.lower():
+                source_date = v.split("as of")[-1].strip().rstrip(".")
                 break
-        if source_date:
-            break
 
     return {
         "programs": programs,

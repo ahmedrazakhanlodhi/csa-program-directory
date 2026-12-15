@@ -40,11 +40,9 @@ data/CSA_Database.xlsx     The single source of truth (maintained by the firm)
 requirements.txt
 ```
 
-The loader finds the data sheet (one named `Data`, else the first sheet whose
-header row has "State" and "Program Name"), then auto-detects the header row
-and category band, so a future delivery from the firm can be dropped in without
-code changes as long as the column layout holds. Numbers display the way the
-workbook formats them (percent, currency, thousands separators).
+The loader auto-detects the header row and category band inside the workbook's
+Data sheet, so a future delivery from the firm can be dropped in without code
+changes as long as the column layout holds.
 
 ## Run locally
 
@@ -62,8 +60,7 @@ streamlit run app.py
 ## Update the data
 
 1. Replace `data/CSA_Database.xlsx` with the firm's latest delivery.
-2. Reload the app. The cache is keyed on the workbook's modification time, so
-   the new file is picked up automatically; a reboot also works.
+2. Reboot the app. The cache clears on reboot and the new data loads.
 
 That is the whole process. The app reads the "as of" date, the field list,
 the six categories, and every program from the workbook itself, so a new

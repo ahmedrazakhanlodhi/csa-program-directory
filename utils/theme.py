@@ -37,13 +37,9 @@ html, body, [class*="css"] {{ font-family: 'Inter', system-ui, sans-serif; }}
 .stApp {{ background: var(--paper); }}
 .block-container {{ padding-top: 2.2rem; max-width: 1180px; }}
 
-/* Headings use the serif display face. Streamlit styles headings with its
-   own font rules, so these need !important to win. */
-h1, h2, h3, .lead {{
-  font-family: 'Newsreader', Georgia, serif !important; color: var(--ink);
-}}
-h1 {{ font-weight: 600 !important; letter-spacing: -0.01em; }}
-h2, h3 {{ font-weight: 600 !important; }}
+h1, h2, h3, .lead {{ font-family: 'Newsreader', Georgia, serif; color: var(--ink); }}
+h1 {{ font-weight: 600; letter-spacing: -0.01em; }}
+h2 {{ font-weight: 600; }}
 
 /* Masthead */
 .masthead {{
@@ -54,40 +50,24 @@ h2, h3 {{ font-weight: 600 !important; }}
   font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 600;
   letter-spacing: 0.14em; text-transform: uppercase; color: var(--green-dark);
 }}
-.masthead h1 {{ font-size: 40px !important; line-height: 1.1; margin: 4px 0 6px 0; padding: 0 !important; }}
+.masthead h1 {{ font-size: 34px; margin: 4px 0 2px 0; }}
 .masthead .sub {{ color: var(--gray); font-size: 14.5px; max-width: 720px; }}
 .masthead .meta {{
   margin-top: 8px; font-size: 12px; color: var(--gray);
 }}
 .masthead .meta b {{ color: var(--ink); font-weight: 600; }}
 
-/* Program card: a bordered st.container (key "prog-N") holds the card
-   HTML and its profile expander, so the two read as one unit. */
-div[class*="st-key-prog-"] {{
-  background: #fff; border-color: var(--line) !important; border-radius: 12px;
+/* Program card */
+.card {{
+  background: #fff; border: 1px solid var(--line); border-radius: 12px;
+  padding: 18px 20px 14px 20px; margin-bottom: 14px;
   box-shadow: 0 1px 2px rgba(34,49,26,0.04);
-  padding: 18px 20px 6px 20px; margin-bottom: 4px; gap: 0;
 }}
-.card {{ padding: 0 0 14px 0; }}
-/* Streamlit pulls markdown blocks up with a -16px bottom margin; undo it in
-   cards so the space above the profile toggle survives. */
-div[class*="st-key-prog-"] [data-testid="stMarkdownContainer"] {{ margin-bottom: 0 !important; }}
-div[class*="st-key-prog-"] [data-testid="stExpander"] details {{
-  border: none; border-top: 1px solid var(--line); border-radius: 0;
-  background: transparent;
-}}
-div[class*="st-key-prog-"] [data-testid="stExpander"] summary,
-div[class*="st-key-prog-"] [data-testid="stExpander"] details[open] summary {{
-  padding-left: 0; padding-right: 0; background: transparent !important;
-  color: var(--green-dark); font-weight: 600; font-size: 13px;
-}}
-div[class*="st-key-prog-"] [data-testid="stExpander"] summary:hover {{ color: var(--green); }}
-div[class*="st-key-prog-"] [data-testid="stExpanderDetails"] {{ padding-left: 0; padding-right: 0; }}
 .card .state {{
   font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 700;
   letter-spacing: 0.08em; text-transform: uppercase; color: var(--green-dark);
 }}
-.card h3 {{ font-size: 24px !important; margin: 2px 0 6px 0; padding: 0 !important; line-height: 1.15; }}
+.card h3 {{ font-size: 22px; margin: 2px 0 6px 0; line-height: 1.1; }}
 .card .facts {{ display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px 0; }}
 
 .chip {{
@@ -104,16 +84,16 @@ div[class*="st-key-prog-"] [data-testid="stExpanderDetails"] {{ padding-left: 0;
 /* Quick-access resource links on each card */
 .linkrow {{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;
   padding-top: 12px; border-top: 1px solid var(--line); }}
-.linkchip, .linkchip:visited {{
-  font-size: 12px; font-weight: 600; color: var(--green-dark) !important;
+.linkchip {{
+  font-size: 12px; font-weight: 600; color: var(--green-dark);
   background: var(--paper); border: 1px solid var(--line);
-  border-radius: 7px; padding: 4px 10px; text-decoration: none !important;
+  border-radius: 7px; padding: 4px 10px; text-decoration: none;
 }}
-.linkchip:hover {{ background: var(--accent); border-color: var(--green); color: var(--green-dark) !important; }}
+.linkchip:hover {{ background: var(--accent); border-color: var(--green); }}
 
 .ribbon-title {{
   font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
-  text-transform: uppercase; color: var(--gray); margin: 10px 0 0 0;
+  text-transform: uppercase; color: var(--gray); margin: 10px 0 18px 0;
 }}
 
 /* Profile field rows */
@@ -124,8 +104,7 @@ div[class*="st-key-prog-"] [data-testid="stExpanderDetails"] {{ padding-left: 0;
   margin-bottom: 2px;
 }}
 .fieldrow .value {{ font-size: 14px; color: var(--ink); line-height: 1.45; white-space: pre-line; }}
-.fieldrow .value a {{ color: var(--green-dark) !important; word-break: break-word; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 2px; }}
-.fieldrow .value a:hover {{ text-decoration-color: var(--green); }}
+.fieldrow .value a {{ color: var(--green); word-break: break-word; }}
 .fieldrow .empty {{ color: #b3bdb4; font-style: italic; }}
 
 .cat-head {{
@@ -154,6 +133,29 @@ div[class*="st-key-prog-"] [data-testid="stExpanderDetails"] {{ padding-left: 0;
   font-family: 'Newsreader', serif; font-size: 16px; font-weight: 600;
   color: var(--green-dark); margin: 16px 0 4px 0;
 }}
+
+/* Comparison table: values wrap in full, no truncation */
+.cmp-table {{
+  width: 100%; border-collapse: collapse; margin: 4px 0 8px 0;
+  table-layout: fixed;
+}}
+.cmp-table th, .cmp-table td {{
+  border: 1px solid var(--line); padding: 9px 12px;
+  vertical-align: top; text-align: left;
+  font-size: 13.5px; line-height: 1.45; color: var(--ink);
+  white-space: normal; overflow-wrap: anywhere; word-break: normal;
+}}
+.cmp-table thead th {{
+  background: var(--accent); color: var(--green-dark);
+  font-weight: 700; font-size: 12px; letter-spacing: 0.04em;
+  text-transform: uppercase;
+}}
+.cmp-table .rowlab {{
+  width: 210px; background: var(--paper); color: var(--green-dark);
+  font-weight: 600; font-size: 12.5px;
+}}
+.cmp-table td a {{ color: var(--green); overflow-wrap: anywhere; }}
+.cmp-table td .empty {{ color: #b3bdb4; font-style: italic; }}
 
 a {{ text-decoration: none; }}
 .stButton button {{
